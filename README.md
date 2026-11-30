@@ -1,28 +1,29 @@
-# 🏥 CarePlus – AI-Powered Clinic Appointment Management Agent
+# CarePlus – AI-Powered Clinic Appointment Management Agent
 
 An intelligent, AI-powered clinic assistant designed to simplify appointment scheduling and clinic information management through natural language conversations.
 
 CarePlus helps patients check doctor availability, book appointments, reschedule or cancel existing appointments, and get answers to frequently asked questions. It uses AI agents and workflow orchestration to provide a smooth, conversational experience in **English and Telugu**.
 
-## ✨ Key Features
+## Key Features
 
-### 📅 Appointment Management
+### Appointment Management
 - Check doctor availability and available time slots.
 - Book appointments with doctors.
 - View existing appointment details.
 - Reschedule appointments based on availability.
 - Cancel appointments with patient confirmation.
-- Generate and provide unique Appointment IDs.
+- Generate unique Appointment IDs.
 - Prevent double booking by checking slot availability.
 
-### 🤖 AI-Powered Conversational Assistant
+### AI-Powered Conversational Assistant
 - Understands patient requests using Large Language Models (LLMs).
 - Supports multi-turn conversations.
-- Remembers conversation context.
+- Maintains conversation context.
 - Asks follow-up questions when required information is missing.
 - Responds in English or Telugu based on the patient's language.
 
-### 🧠 Intelligent Query Classification
+### Intelligent Query Classification
+
 Automatically classifies incoming messages into four categories:
 
 - **Appointment:** Booking, availability, rescheduling, cancellation and appointment details.
@@ -30,26 +31,26 @@ Automatically classifies incoming messages into four categories:
 - **Medical:** Medical-related queries are redirected with a safe response.
 - **Other:** General greetings and unrelated conversations.
 
-### 📚 RAG-Based FAQ System
+### RAG-Based FAQ System
 - Uses ChromaDB for vector-based information retrieval.
 - Retrieves relevant information from the clinic's FAQ knowledge base.
 - Answers questions about clinic policies, consultation fees, payment methods and required documents.
-- Reduces unsupported or invented responses by grounding FAQ answers in stored information.
+- Grounds FAQ responses in stored information.
 
-### 🔄 Intelligent Workflow Orchestration
+### Workflow Orchestration
 - Uses LangGraph to manage the conversation workflow.
 - Routes queries to the appropriate specialized agent.
 - Maintains conversation state across multiple interactions.
 - Uses conditional routing to handle different patient intents.
 
-### 🛡️ Safety and Validation
+### Safety and Validation
 - Validates patient information using Pydantic.
 - Requires a valid 10-digit contact number.
 - Checks availability before confirming appointments.
 - Requires confirmation before cancellation.
 - Does not provide medical diagnoses, prescriptions or treatment recommendations.
 
-## 👨‍⚕️ Clinic Information
+## Clinic Information
 
 The project uses a sample multi-speciality clinic named **CarePlus Multi-Speciality Clinic**.
 
@@ -67,7 +68,7 @@ The project uses a sample multi-speciality clinic named **CarePlus Multi-Special
 
 *Note: Doctor information, fees, schedules and clinic policies are sample project data.*
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Technology | Purpose |
 |---|---|
@@ -82,7 +83,7 @@ The project uses a sample multi-speciality clinic named **CarePlus Multi-Special
 | ChromaDB | Vector database for FAQ retrieval |
 | Google Colab | Development and execution environment |
 
-## ⚙️ System Workflow
+## System Workflow
 
 1. Patient sends a message in English or Telugu.
 2. The intent classifier identifies the type of request.
@@ -91,7 +92,7 @@ The project uses a sample multi-speciality clinic named **CarePlus Multi-Special
 5. The required tools interact with Google Sheets or the FAQ knowledge base.
 6. The assistant generates a response and maintains conversation context.
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -110,13 +111,9 @@ cd <YOUR_PROJECT_FOLDER>
 
 ### Step 2: Open the Notebook
 
-Upload or open `Clinic_Appointment_Management_Agent.ipynb` in Google Colab.
+Open `Clinic_Appointment_Management_Agent.ipynb` in Google Colab.
 
 ### Step 3: Install Dependencies
-
-Run the installation cells in the notebook.
-
-Main dependencies include:
 
 ```bash
 pip install langchain langchain-groq langgraph
@@ -145,53 +142,53 @@ pip install pydantic
 
 ### Step 6: Run the Notebook
 
-Execute the notebook cells in order, ensuring that the required dependencies, Google Sheets setup, clinic tools and FAQ knowledge base are initialized before running the final integrated agent.
+Execute the notebook cells in order, ensuring that dependencies, Google Sheets setup, clinic tools and the FAQ knowledge base are initialized before running the integrated agent.
 
 Run the final interactive chat cell to communicate with the clinic assistant.
 
-## 💬 Example Conversations
+## Example Conversations
 
-**1. Checking Doctor Availability**
+### 1. Checking Doctor Availability
 
-Patient:
+**Patient:**
 > Is Dr. Priya available tomorrow?
 
-Assistant:
+**Assistant:**
 > Let me check Dr. Priya's available appointment slots for tomorrow.
 
-**2. Booking an Appointment**
+### 2. Booking an Appointment
 
-Patient:
+**Patient:**
 > I want to book an appointment with a dermatologist.
 
-Assistant:
+**Assistant:**
 > Sure! May I know your preferred date and time?
 
-**3. Clinic FAQ**
+### 3. Clinic FAQ
 
-Patient:
+**Patient:**
 > What are your clinic timings?
 
-Assistant:
+**Assistant:**
 > CarePlus Clinic is open Monday to Saturday from 9:00 AM to 8:00 PM.
 
-**4. Medical Safety**
+### 4. Medical Safety
 
-Patient:
+**Patient:**
 > What medicine should I take for a fever?
 
-Assistant:
+**Assistant:**
 > I cannot provide medical advice or prescriptions, but I can help you book an appointment with a doctor.
 
-**5. Telugu Language Support**
+### 5. Telugu Language Support
 
-Patient:
+**Patient:**
 > రేపు డాక్టర్ అపాయింట్మెంట్ కావాలి.
 
-Assistant:
+**Assistant:**
 > తప్పకుండా! మీకు ఏ స్పెషలిస్ట్ డాక్టర్‌తో అపాయింట్మెంట్ కావాలి?
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 Clinic-Appointment-Management-Agent/
@@ -201,7 +198,7 @@ Clinic-Appointment-Management-Agent/
 └── README.md
 ```
 
-## 🔮 Future Enhancements
+## Future Enhancements
 
 - Develop a web-based patient interface.
 - Integrate WhatsApp for appointment booking and reminders.
@@ -212,20 +209,16 @@ Clinic-Appointment-Management-Agent/
 - Integrate a real clinic management database.
 - Add multilingual support for additional regional languages.
 
-## 🎯 Project Objective
+## Project Objective
 
 The primary objective of CarePlus is to reduce manual appointment scheduling efforts, improve patient communication and make clinic information more accessible through an intelligent conversational AI system.
 
-## ⚠️ Disclaimer
+## Disclaimer
 
 CarePlus is an educational project prototype that uses sample clinic information and schedules. It is not a production-ready healthcare management system. It does not provide medical diagnoses, prescriptions or treatment recommendations.
 
-## 👩‍💻 Author
+## Author
 
 **Lasya**
 
 Developed as an AI Agent development project.
-
----
-
-⭐ If you find this project interesting, consider giving the repository a star!
