@@ -1,61 +1,231 @@
-Clinic Appointment Management Agent
+# 🏥 CarePlus – AI-Powered Clinic Appointment Management Agent
 
-An AI-powered Clinic Appointment Management Agent built with LangChain, LangGraph, Groq (langchain-groq), Pydantic, ChromaDB (RAG), and Google Sheets (gspread) inside a step-by-step Jupyter/Colab notebook (Clinic_Appointment_Management_Agent.ipynb).
+An intelligent, AI-powered clinic assistant designed to simplify appointment scheduling and clinic information management through natural language conversations.
 
-Designed for CarePlus Multi-Speciality Clinic (fictional clinic data), the agent handles multi-turn patient conversations in English and Telugu to check doctor availability, book appointments, reschedule or cancel existing bookings, look up appointment details, and answer clinic FAQs.
+CarePlus helps patients check doctor availability, book appointments, reschedule or cancel existing appointments, and get answers to frequently asked questions. It uses AI agents and workflow orchestration to provide a smooth, conversational experience in **English and Telugu**.
 
-Features
-Check Doctor Availability (check_availability) — View specialists, consultation fees, and open dates/time slots stored in Google Sheets (supports relative dates like today and tomorrow).
-Book Appointment (book_appointment) — Collects patient name, 10-digit contact number, doctor/speciality, date, and time slot; validates input with Pydantic (AppointmentInput); prevents double booking; generates an Appointment ID (APT-XXXX); and updates both Google Sheets tabs.
-Reschedule Appointment (reschedule_appointment) — Finds an active appointment by Appointment ID, patient name, or contact number, verifies availability on the new date/time, frees the old slot, and books the new slot.
-Cancel Appointment (cancel_appointment) — Confirms with the patient, marks the appointment as Cancelled, and restores the doctor's slot to Available.
-View Appointment Details (view_appointment) — Retrieves appointment records by Appointment ID, patient name, or 10-digit mobile number.
-Clinic FAQ Assistant (search_faq) — Uses ChromaDB vector search (RAG) for clinic policies (opening hours, fees, cancellation/rescheduling rules, payment methods, documents, parking, and follow-up discounts).
-Safety & Guardrails — Politely refuses medical diagnoses, prescriptions, or treatment advice (medical intent route) and never fabricates doctor availability.
-Bilingual & Stateful — Matches English or Telugu automatically and maintains multi-turn context per session via LangGraph's InMemorySaver.
-Tech Stack
-LLM: Groq (openai/gpt-oss-120b) via langchain-groq and openai
-Orchestration & Memory: LangChain (create_agent, @tool) & LangGraph (StateGraph, conditional routing, InMemorySaver)
-Validation & Structured Outputs: Pydantic (BaseModel, field_validator, with_structured_output)
-Primary Database: Google Sheets via gspread
-RAG Vector Store: ChromaDB (careplus_clinic_faq collection)
-Environment: Google Colab (using Colab Secrets for GROQ_API_KEY and Google OAuth for Sheets)
-Clinic Directory (Fictional Data)
+## ✨ Key Features
 
-Opening Hours: Monday – Saturday, 9:00 AM to 8:00 PM (Closed on Sundays)
+### 📅 Appointment Management
+- Check doctor availability and available time slots.
+- Book appointments with doctors.
+- View existing appointment details.
+- Reschedule appointments based on availability.
+- Cancel appointments with patient confirmation.
+- Generate and provide unique Appointment IDs.
+- Prevent double booking by checking slot availability.
 
-Doctor	Speciality	Consultation Fee	Consultation Days	Time Slots
-Dr. Priya	Dermatologist	Rs 500	Mon – Sat	10:00 AM, 11:30 AM, 04:00 PM, 05:30 PM
-Dr. Rahul	General Physician	Rs 300	Mon – Sat	09:30 AM, 11:00 AM, 05:00 PM, 06:30 PM
-Dr. Ananya	Dentist	Rs 400	Mon – Sat	10:00 AM, 12:00 PM, 04:30 PM, 06:00 PM
-Dr. Kiran	Cardiologist	Rs 800	Mon, Wed, Fri, Sat	10:00 AM, 11:00 AM, 12:00 PM
-Dr. Sneha	Pediatrician	Rs 450	Mon – Sat	09:30 AM, 11:00 AM, 04:00 PM, 05:30 PM
-Architecture (Day 6 LangGraph Workflow)
-Google Sheets Schema (CarePlus Clinic Appointments)
-Doctors worksheet: doctor_name, speciality, fee, date, time_slot, status (Available / Booked)
-Appointments worksheet: appointment_id, patient_name, contact_number, doctor_name, speciality, date, time_slot, fee, status (Confirmed / Rescheduled / Cancelled)
-Notebook Progression
-Section	Concepts Covered
-Day 1	Original workshop intro (Groq LLM initialization, basic system prompt, prompt guard test)
-Day 2	OpenAI-compatible Groq client, Python dictionaries, JSON, typed functions, @log_call decorator, chat loop
-Day 3	LangChain ChatPromptTemplate, MessagesPlaceholder, StrOutputParser, conversation history, automated CSV evaluation
-Day 4	Google Sheets (gspread) setup & seeding, Pydantic validation, @tool definitions, create_agent tool calling
-Day 5	ChromaDB RAG (search_faq) for clinic policies & InMemorySaver thread-based memory
-Day 6	Structured intent classification, LangGraph StateGraph conditional routing, integrated multi-turn agent & end-to-end tests
-How to Run (Google Colab)
-Upload Clinic_Appointment_Management_Agent.ipynb to Google Colab.
-Open the Secrets (key icon) tab in the left sidebar and add:
-Name: GROQ_API_KEY
-Value: your Groq API key (enable notebook access).
-Run the cells in top-to-bottom order (Days 4 and 5 must run before the final Day 6 workflow).
-In Day 4, complete the Google authentication prompt so gspread can create and update the "CarePlus Clinic Appointments" spreadsheet in your Google Drive.
-Example Conversation
+### 🤖 AI-Powered Conversational Assistant
+- Understands patient requests using Large Language Models (LLMs).
+- Supports multi-turn conversations.
+- Remembers conversation context.
+- Asks follow-up questions when required information is missing.
+- Responds in English or Telugu based on the patient's language.
 
-Patient: Hi, I want to book an appointment with a dermatologist.
-Agent: Sure! We have Dr. Priya (Dermatologist, Rs 500). Would you like me to check her available slots for a specific date?
-Patient: Yes, tomorrow.
-Agent: Available slots for Dr. Priya tomorrow are: 10:00 AM, 11:30 AM, 04:00 PM, and 05:30 PM. Which time would you prefer?
-Patient: Book 10:00 AM.
-Agent: May I have your name and 10-digit contact number to confirm the booking?
-Patient: My name is Ravi and my number is 9876543210.
-Agent: Your appointment is confirmed! ID: APT-1003 | Doctor: Dr. Priya (Dermatologist) | Time: 10:00 AM | Fee: Rs 500.
+### 🧠 Intelligent Query Classification
+Automatically classifies incoming messages into four categories:
+
+- **Appointment:** Booking, availability, rescheduling, cancellation and appointment details.
+- **FAQ:** Clinic timings, consultation fees, doctor specialities and clinic policies.
+- **Medical:** Medical-related queries are redirected with a safe response.
+- **Other:** General greetings and unrelated conversations.
+
+### 📚 RAG-Based FAQ System
+- Uses ChromaDB for vector-based information retrieval.
+- Retrieves relevant information from the clinic's FAQ knowledge base.
+- Answers questions about clinic policies, consultation fees, payment methods and required documents.
+- Reduces unsupported or invented responses by grounding FAQ answers in stored information.
+
+### 🔄 Intelligent Workflow Orchestration
+- Uses LangGraph to manage the conversation workflow.
+- Routes queries to the appropriate specialized agent.
+- Maintains conversation state across multiple interactions.
+- Uses conditional routing to handle different patient intents.
+
+### 🛡️ Safety and Validation
+- Validates patient information using Pydantic.
+- Requires a valid 10-digit contact number.
+- Checks availability before confirming appointments.
+- Requires confirmation before cancellation.
+- Does not provide medical diagnoses, prescriptions or treatment recommendations.
+
+## 👨‍⚕️ Clinic Information
+
+The project uses a sample multi-speciality clinic named **CarePlus Multi-Speciality Clinic**.
+
+| Doctor | Speciality | Consultation Fee |
+|---|---|---:|
+| Dr. Priya | Dermatologist | ₹500 |
+| Dr. Rahul | General Physician | ₹300 |
+| Dr. Ananya | Dentist | ₹400 |
+| Dr. Kiran | Cardiologist | ₹800 |
+| Dr. Sneha | Pediatrician | ₹450 |
+
+**Clinic Timings:** Monday to Saturday, 9:00 AM – 8:00 PM.
+
+**Sunday:** Closed.
+
+*Note: Doctor information, fees, schedules and clinic policies are sample project data.*
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| LangChain | LLM integration and agent creation |
+| LangGraph | Workflow orchestration and conditional routing |
+| Groq | LLM inference |
+| GPT-OSS-120B | Language model |
+| Pydantic | Data validation and structured outputs |
+| Google Sheets | Appointment and doctor schedule storage |
+| gspread | Google Sheets integration |
+| ChromaDB | Vector database for FAQ retrieval |
+| Google Colab | Development and execution environment |
+
+## ⚙️ System Workflow
+
+1. Patient sends a message in English or Telugu.
+2. The intent classifier identifies the type of request.
+3. LangGraph routes the request to the appropriate handler.
+4. The Appointment Agent handles scheduling operations, or the FAQ Agent retrieves relevant clinic information.
+5. The required tools interact with Google Sheets or the FAQ knowledge base.
+6. The assistant generates a response and maintains conversation context.
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Python 3.10+
+- Google Account
+- Groq API Key
+- Google Colab
+- Google Sheets access
+
+### Step 1: Clone the Repository
+
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd <YOUR_PROJECT_FOLDER>
+```
+
+### Step 2: Open the Notebook
+
+Upload or open `Clinic_Appointment_Management_Agent.ipynb` in Google Colab.
+
+### Step 3: Install Dependencies
+
+Run the installation cells in the notebook.
+
+Main dependencies include:
+
+```bash
+pip install langchain langchain-groq langgraph
+pip install chromadb
+pip install gspread
+pip install pydantic
+```
+
+### Step 4: Configure Groq API Key
+
+1. Generate an API key from the Groq Console.
+2. Open Google Colab.
+3. Navigate to the Secrets section.
+4. Add a secret named `GROQ_API_KEY`.
+5. Store your API key as its value.
+6. Enable notebook access to the secret.
+
+**Important:** Never upload your API key or other credentials to GitHub.
+
+### Step 5: Configure Google Sheets
+
+- Authenticate your Google account when prompted.
+- Allow the notebook to access Google Sheets.
+- The notebook creates or accesses a spreadsheet named `CarePlus Clinic Appointments`.
+- It maintains separate worksheets for doctor schedules and appointments.
+
+### Step 6: Run the Notebook
+
+Execute the notebook cells in order, ensuring that the required dependencies, Google Sheets setup, clinic tools and FAQ knowledge base are initialized before running the final integrated agent.
+
+Run the final interactive chat cell to communicate with the clinic assistant.
+
+## 💬 Example Conversations
+
+**1. Checking Doctor Availability**
+
+Patient:
+> Is Dr. Priya available tomorrow?
+
+Assistant:
+> Let me check Dr. Priya's available appointment slots for tomorrow.
+
+**2. Booking an Appointment**
+
+Patient:
+> I want to book an appointment with a dermatologist.
+
+Assistant:
+> Sure! May I know your preferred date and time?
+
+**3. Clinic FAQ**
+
+Patient:
+> What are your clinic timings?
+
+Assistant:
+> CarePlus Clinic is open Monday to Saturday from 9:00 AM to 8:00 PM.
+
+**4. Medical Safety**
+
+Patient:
+> What medicine should I take for a fever?
+
+Assistant:
+> I cannot provide medical advice or prescriptions, but I can help you book an appointment with a doctor.
+
+**5. Telugu Language Support**
+
+Patient:
+> రేపు డాక్టర్ అపాయింట్మెంట్ కావాలి.
+
+Assistant:
+> తప్పకుండా! మీకు ఏ స్పెషలిస్ట్ డాక్టర్‌తో అపాయింట్మెంట్ కావాలి?
+
+## 📂 Project Structure
+
+```text
+Clinic-Appointment-Management-Agent/
+│
+├── Clinic_Appointment_Management_Agent.ipynb
+│
+└── README.md
+```
+
+## 🔮 Future Enhancements
+
+- Develop a web-based patient interface.
+- Integrate WhatsApp for appointment booking and reminders.
+- Add automated appointment notifications.
+- Integrate online payment facilities.
+- Add doctor and receptionist dashboards.
+- Implement role-based authentication.
+- Integrate a real clinic management database.
+- Add multilingual support for additional regional languages.
+
+## 🎯 Project Objective
+
+The primary objective of CarePlus is to reduce manual appointment scheduling efforts, improve patient communication and make clinic information more accessible through an intelligent conversational AI system.
+
+## ⚠️ Disclaimer
+
+CarePlus is an educational project prototype that uses sample clinic information and schedules. It is not a production-ready healthcare management system. It does not provide medical diagnoses, prescriptions or treatment recommendations.
+
+## 👩‍💻 Author
+
+**Lasya**
+
+Developed as an AI Agent development project.
+
+---
+
+⭐ If you find this project interesting, consider giving the repository a star!
