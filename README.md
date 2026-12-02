@@ -1,179 +1,224 @@
-# Agentic AI — Day 7: VS Code, Hand-offs, and Reception Approval (Human-in-the-Loop)
+# CarePlus – AI-Powered Clinic Appointment Management Agent
 
-Welcome to **Day 7** of the Agentic AI curriculum. This module transitions our **CarePlus Multi-Speciality Clinic Appointment Agent** out of single-file Google Colab notebooks into a modular, local Python project built for **VS Code**, **LangGraph**, **Pydantic**, and virtual environments.
+An intelligent, AI-powered clinic assistant designed to simplify appointment scheduling and clinic information management through natural language conversations.
 
-The project models the operational appointment pipeline for **CarePlus Multi-Speciality Clinic**: separating patient intake from appointment scheduling/persistence using an explicit **Reception Approval** gate (`interrupt()`).
+CarePlus helps patients check doctor availability, book appointments, reschedule or cancel existing appointments, and get answers to frequently asked questions. It uses AI agents and workflow orchestration to provide a smooth, conversational experience in **English and Telugu**.
 
----
+## Key Features
 
-## Table of Contents
-1. [From Colab to VS Code: Project Setup](#1-from-colab-to-vs-code-project-setup)
-2. [Role Split: Intake vs Scheduling](#2-role-split-intake-vs-scheduling)
-3. [The Hand-off: Pydantic State Schema](#3-the-hand-off-pydantic-state-schema)
-4. [Four-Node Approval Graph Architecture](#4-four-node-approval-graph-architecture)
-5. [Testing the Yes & No Approval Paths](#5-testing-the-yes--no-approval-paths)
-6. [Break-It-On-Purpose: Interrupt Replay Experiment](#6-break-it-on-purpose-interrupt-replay-experiment)
-7. [Running the Application](#7-running-the-application)
+### Appointment Management
+- Check doctor availability and available time slots.
+- Book appointments with doctors.
+- View existing appointment details.
+- Reschedule appointments based on availability.
+- Cancel appointments with patient confirmation.
+- Generate unique Appointment IDs.
+- Prevent double booking by checking slot availability.
 
----
+### AI-Powered Conversational Assistant
+- Understands patient requests using Large Language Models (LLMs).
+- Supports multi-turn conversations.
+- Maintains conversation context.
+- Asks follow-up questions when required information is missing.
+- Responds in English or Telugu based on the patient's language.
 
-## 1. From Colab to VS Code: Project Setup
+### Intelligent Query Classification
 
-In Days 1–6, code lived inside Google Colab notebooks (`Clinic_Appointment_Management_Agent.ipynb`). For standalone local deployments and messaging integrations, the codebase is organized into modular Python files with dedicated virtual environments (`.venv`) and `.env` credential management.
+Automatically classifies incoming messages into four categories:
 
-### Project Layout
+- **Appointment:** Booking, availability, rescheduling, cancellation and appointment details.
+- **FAQ:** Clinic timings, consultation fees, doctor specialities and clinic policies.
+- **Medical:** Medical-related queries are redirected with a safe response.
+- **Other:** General greetings and unrelated conversations.
+
+### RAG-Based FAQ System
+- Uses ChromaDB for vector-based information retrieval.
+- Retrieves relevant information from the clinic's FAQ knowledge base.
+- Answers questions about clinic policies, consultation fees, payment methods and required documents.
+- Grounds FAQ responses in stored information.
+
+### Workflow Orchestration
+- Uses LangGraph to manage the conversation workflow.
+- Routes queries to the appropriate specialized agent.
+- Maintains conversation state across multiple interactions.
+- Uses conditional routing to handle different patient intents.
+
+### Safety and Validation
+- Validates patient information using Pydantic.
+- Requires a valid 10-digit contact number.
+- Checks availability before confirming appointments.
+- Requires confirmation before cancellation.
+- Does not provide medical diagnoses, prescriptions or treatment recommendations.
+
+## Clinic Information
+
+The project uses a sample multi-speciality clinic named **CarePlus Multi-Speciality Clinic**.
+
+| Doctor | Speciality | Consultation Fee |
+|---|---|---:|
+| Dr. Priya | Dermatologist | ₹500 |
+| Dr. Rahul | General Physician | ₹300 |
+| Dr. Ananya | Dentist | ₹400 |
+| Dr. Kiran | Cardiologist | ₹800 |
+| Dr. Sneha | Pediatrician | ₹450 |
+
+**Clinic Timings:** Monday to Saturday, 9:00 AM – 8:00 PM.
+
+**Sunday:** Closed.
+
+*Note: Doctor information, fees, schedules and clinic policies are sample project data.*
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| LangChain | LLM integration and agent creation |
+| LangGraph | Workflow orchestration and conditional routing |
+| Groq | LLM inference |
+| GPT-OSS-120B | Language model |
+| Pydantic | Data validation and structured outputs |
+| Google Sheets | Appointment and doctor schedule storage |
+| gspread | Google Sheets integration |
+| ChromaDB | Vector database for FAQ retrieval |
+| Google Colab | Development and execution environment |
+
+## System Workflow
+
+1. Patient sends a message in English or Telugu.
+2. The intent classifier identifies the type of request.
+3. LangGraph routes the request to the appropriate handler.
+4. The Appointment Agent handles scheduling operations, or the FAQ Agent retrieves relevant clinic information.
+5. The required tools interact with Google Sheets or the FAQ knowledge base.
+6. The assistant generates a response and maintains conversation context.
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.10+
+- Google Account
+- Groq API Key
+- Google Colab
+- Google Sheets access
+
+### Step 1: Clone the Repository
+
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd <YOUR_PROJECT_FOLDER>
+```
+
+### Step 2: Open the Notebook
+
+Open `Clinic_Appointment_Management_Agent.ipynb` in Google Colab.
+
+### Step 3: Install Dependencies
+
+```bash
+pip install langchain langchain-groq langgraph
+pip install chromadb
+pip install gspread
+pip install pydantic
+```
+
+### Step 4: Configure Groq API Key
+
+1. Generate an API key from the Groq Console.
+2. Open Google Colab.
+3. Navigate to the Secrets section.
+4. Add a secret named `GROQ_API_KEY`.
+5. Store your API key as its value.
+6. Enable notebook access to the secret.
+
+**Important:** Never upload your API key or other credentials to GitHub.
+
+### Step 5: Configure Google Sheets
+
+- Authenticate your Google account when prompted.
+- Allow the notebook to access Google Sheets.
+- The notebook creates or accesses a spreadsheet named `CarePlus Clinic Appointments`.
+- It maintains separate worksheets for doctor schedules and appointments.
+
+### Step 6: Run the Notebook
+
+Execute the notebook cells in order, ensuring that dependencies, Google Sheets setup, clinic tools and the FAQ knowledge base are initialized before running the integrated agent.
+
+Run the final interactive chat cell to communicate with the clinic assistant.
+
+## Example Conversations
+
+### 1. Checking Doctor Availability
+
+**Patient:**
+> Is Dr. Priya available tomorrow?
+
+**Assistant:**
+> Let me check Dr. Priya's available appointment slots for tomorrow.
+
+### 2. Booking an Appointment
+
+**Patient:**
+> I want to book an appointment with a dermatologist.
+
+**Assistant:**
+> Sure! May I know your preferred date and time?
+
+### 3. Clinic FAQ
+
+**Patient:**
+> What are your clinic timings?
+
+**Assistant:**
+> CarePlus Clinic is open Monday to Saturday from 9:00 AM to 8:00 PM.
+
+### 4. Medical Safety
+
+**Patient:**
+> What medicine should I take for a fever?
+
+**Assistant:**
+> I cannot provide medical advice or prescriptions, but I can help you book an appointment with a doctor.
+
+### 5. Telugu Language Support
+
+**Patient:**
+> రేపు డాక్టర్ అపాయింట్మెంట్ కావాలి.
+
+**Assistant:**
+> తప్పకుండా! మీకు ఏ స్పెషలిస్ట్ డాక్టర్‌తో అపాయింట్మెంట్ కావాలి?
+
+## Project Structure
+
 ```text
-Day-7/
-├── .env                # Secret API keys (IGNORED by Git, never committed)
-├── .env.example        # Sanitized template for environment configuration
-├── .gitignore          # Excludes .env, .venv/, __pycache__/, and data/*.csv
-├── requirements.txt    # Dependencies (langchain, langgraph, pydantic, etc.)
-├── tools.py            # Doctor directory, fee lookup, CSV persistence, fallback extractor
-├── graph.py            # LangGraph StateGraph, nodes, edges, InMemorySaver checkpointer
-├── app.py              # Interactive patient & reception approval CLI
-├── test_graph.py       # Automated test suite for YES, NO, and Pydantic validation flows
-├── break_it_test.py    # Controlled experiment demonstrating interrupt replay side-effects
-├── data/
-│   └── .gitkeep        # Keeps data/ folder tracked while ignoring generated CSVs
-└── README.md           # Day 7 documentation and analysis
+Clinic-Appointment-Management-Agent/
+│
+├── Clinic_Appointment_Management_Agent.ipynb
+│
+└── README.md
 ```
 
-### Git & Secrets Safety
-`.gitignore` prevents `.env`, `.venv/`, `__pycache__/`, and runtime `data/*.csv` files from being committed to GitHub.
+## Future Enhancements
 
----
+- Develop a web-based patient interface.
+- Integrate WhatsApp for appointment booking and reminders.
+- Add automated appointment notifications.
+- Integrate online payment facilities.
+- Add doctor and receptionist dashboards.
+- Implement role-based authentication.
+- Integrate a real clinic management database.
+- Add multilingual support for additional regional languages.
 
-## 2. Role Split: Intake vs Scheduling
+## Project Objective
 
-Instead of letting a single prompt converse with patients and mutate appointment records without oversight, the workflow splits responsibilities across two nodes separated by a human gate:
+The primary objective of CarePlus is to reduce manual appointment scheduling efforts, improve patient communication and make clinic information more accessible through an intelligent conversational AI system.
 
-1. **Role 1 (Front-Desk Intake):**
-   > *"Extracts the patient's name, 10-digit contact number, requested medical speciality, date, and time slot into a validated `AppointmentBooking` draft and attaches the verified doctor and consultation fee."*
-2. **Role 2 (Scheduling & Records):**
-   > *"Receives reception-approved requests, assigns a sequential Appointment ID (`APT-XXXX`), records the confirmed booking to `data/appointments.csv`, and sends the confirmation back to the patient."*
+## Disclaimer
 
----
+CarePlus is an educational project prototype that uses sample clinic information and schedules. It is not a production-ready healthcare management system. It does not provide medical diagnoses, prescriptions or treatment recommendations.
 
-## 3. The Hand-off: Pydantic State Schema
+## Author
 
-Nodes pass strongly-typed data through `ClinicState` and validate every booking with `AppointmentBooking` before reaching reception:
+**Lasya**
 
-```python
-class AppointmentBooking(BaseModel):
-    patient_name: str = Field(min_length=2)
-    contact_number: str = Field(default="9876543210")  # validated to 10 digits
-    speciality: Literal[
-        "dermatologist",
-        "general physician",
-        "dentist",
-        "cardiologist",
-        "pediatrician",
-    ]
-    date: str
-    time_slot: str = Field(default="10:00 AM")
-    urgent: bool = Field(default=False)
-```
-
-### Clinic Doctors & Consultation Fees
-| Speciality | Doctor | Consultation Fee |
-| :--- | :--- | :--- |
-| `dermatologist` | Dr. Priya | Rs 500 |
-| `general physician` | Dr. Rahul | Rs 300 |
-| `dentist` | Dr. Ananya | Rs 400 |
-| `cardiologist` | Dr. Kiran | Rs 800 |
-| `pediatrician` | Dr. Sneha | Rs 450 |
-
----
-
-## 4. Four-Node Approval Graph Architecture
-
-```mermaid
-flowchart LR
-    START([START]) --> intake["intake<br>(Extract & Lookup Doctor/Fee)"]
-    intake --> approval["reception_approval<br>(interrupt)"]
-    approval -- "state['approved'] == True" --> sched["scheduling<br>(save_appointment)"]
-    approval -- "state['approved'] == False" --> dec["decline<br>(polite reply)"]
-    sched --> END_NODE([END])
-    dec --> END_NODE
-```
-
-1. **`intake`:** Parses the patient message with Groq structured output (or `FallbackStructuredExtractor` offline), attaches the matching doctor and fee from `DOCTORS`.
-2. **`reception_approval`:** Halts execution via `interrupt({"question": "Approve this clinic appointment?", "booking": booking_info})` and waits for `Command(resume="yes" | "no")`.
-3. **`scheduling`:** Runs only when approved; persists the booking via `save_appointment()` and returns confirmation with the generated `APT-XXXX` ID.
-4. **`decline`:** Runs when rejected; sends a polite message without modifying `data/appointments.csv`.
-
----
-
-## 5. Testing the Yes & No Approval Paths
-
-Run the automated test suite:
-```bash
-python test_graph.py
-```
-
-It verifies:
-1. **`test_pydantic_validation_rejected`:** Rejects invalid specialities (e.g., `"astrology"`) and invalid phone numbers (e.g., `"12345"`) via Pydantic `ValidationError`.
-2. **`test_yes_approval_path`:** Pauses at `reception_approval`, validates `Dr. Priya` (`Rs 500`), resumes with `"yes"`, confirms the reply, and verifies 1 new row is added to `data/appointments.csv`.
-3. **`test_no_decline_path`:** Pauses at `reception_approval`, resumes with `"no"`, confirms polite decline reply, and verifies zero rows are written to `data/appointments.csv`.
-
----
-
-## 6. Break-It-On-Purpose: Interrupt Replay Experiment
-
-Run the replay experiment:
-```bash
-python break_it_test.py
-```
-
-This experiment intentionally places `save_appointment()` **above** `interrupt()` inside `buggy_reception_approval` to demonstrate:
-1. **Premature write:** 1 row is written to `data/break_test_appointments.csv` before reception even approves.
-2. **Duplicate write on resume:** Resuming with `Command(resume="yes")` replays the paused node from the top, running `save_appointment()` a second time (`2` rows for 1 request).
-3. **Fix:** Keep `interrupt()` nodes idempotent and perform writes only in downstream `scheduling` after approval.
-
----
-
-## 7. Running the Application
-
-### 1. Create & Activate Virtual Environment
-Windows (PowerShell):
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
-macOS / Linux:
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### 2. Configure Credentials
-Copy `.env.example` to `.env` and add your Groq API key:
-```env
-GROQ_API_KEY=gsk_your_groq_api_key_here
-```
-*(If no real key is configured, `tools.py` automatically uses `FallbackStructuredExtractor` so tests and CLI still run offline.)*
-
-### 3. Launch CLI
-```bash
-python app.py
-```
-
-Sample interaction:
-```text
-Patient (or 'quit'): I am Ravi, 9876543210, dermatologist for tomorrow at 10:00 AM
-
-------------------------------------------------------
- [CLINIC RECEPTION APPROVAL REQUEST]
- Patient    : Ravi
- Contact    : 9876543210
- Doctor     : Dr. Priya (dermatologist)
- Date/Time  : tomorrow at 10:00 AM
- Urgent     : False
- Fee        : Rs 500
-------------------------------------------------------
-RECEPTION: Approve this appointment? (yes / no): yes
-
-Agent: Confirmed, Ravi! Appointment ID: APT-1001 | Dr. Priya (Dermatologist) on tomorrow at 10:00 AM. Consultation Fee: Rs 500.
-```
+Developed as an AI Agent development project.
